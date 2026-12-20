@@ -1,0 +1,41 @@
+# Print server (CUPS + AirPrint) with its own LAN address, on a dedicated host NIC via Docker ipvlan L2.
+# All network-specific values come from .env (written by ./build.sh; see .env.example).
+# ipvlan: the container shares the parent NIC's MAC, so a DHCP reservation for that MAC matches PRINTER_IP.
+name: printers
+services:
+  printers:
+    build: ./build
+    image: local/canon-airprint:latest
+    container_name: printers
+    hostname: ${PRINTER_HOSTNAME:-printers}
+    restart: unless-stopped
+    networks:
+      lan:
+        ipv4_address: ${PRINTER_IP:?set PRINTER_IP (run ./build.sh)}
+    dns: [ "${LAN_DNS:-${LAN_GATEWAY}}" ]
+    environment:
+      PRINTER_URI: ${PRINTER_URI:?set PRINTER_URI (run ./build.sh)}
+      PRINTER_QUEUE: ${PRINTER_QUEUE:-Canon_MF4370dn}
+      PRINTER_INFO: ${PRINTER_INFO:-Canon MF4370dn}
+      CUPS_SERVER_ALIAS: ${CUPS_SERVER_ALIAS:-}
+      CUPS_ADMIN_ALLOW: ${CUPS_ADMIN_ALLOW:-}
+      AIRPRINT_SERVICE: ${AIRPRINT_SERVICE:-1}
+    volumes:
+      - ./data/etc-cups:/etc/cups
+      - spool:/var/spool/cups
+      - ./data/admin:/var/lib/printers-admin
+
+volumes:
+  spool:
+
+networks:
+  lan:
+    driver: ipvlan
+    driver_opts:
+      parent: ${LAN_PARENT:?set LAN_PARENT (run ./build.sh)}
+      ipvlan_mode: l2
+    ipam:
+      config:
+        - subnet: ${LAN_SUBNET:?set LAN_SUBNET (run ./build.sh)}
+          gateway: ${LAN_GATEWAY:?set LAN_GATEWAY (run ./build.sh)}
+          ip_range: ${PRINTER_IP}/32

@@ -1,0 +1,3 @@
+# Linux line endings everywhere (the files run in Linux containers and hosts).
+* text=auto eol=lf
+*.tar.gz binary

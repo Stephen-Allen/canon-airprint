@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- Rendered by entrypoint.sh into /etc/avahi/services/AirPrint_<queue>.service (AIRPRINT_SERVICE=1). -->
+<service-group>
+  <name replace-wildcards="yes">AirPrint @@INFO@@ @ %h</name>
+  <service>
+    <type>_ipp._tcp</type>
+    <subtype>_universal._sub._ipp._tcp</subtype>
+    <port>631</port>
+    <txt-record>txtvers=1</txt-record>
+    <txt-record>qtotal=1</txt-record>
+    <txt-record>rp=printers/@@QUEUE@@</txt-record>
+    <txt-record>ty=@@MAKE_MODEL@@</txt-record>
+    <txt-record>adminurl=https://@@HOSTNAME@@.local.:631/printers/@@QUEUE@@</txt-record>
+    <txt-record>note=</txt-record>
+    <txt-record>priority=0</txt-record>
+    <txt-record>product=@@PRODUCT@@</txt-record>
+    <txt-record>pdl=application/pdf,application/postscript,image/jpeg,image/png,image/pwg-raster,image/urf</txt-record>
+    <txt-record>UUID=@@UUID@@</txt-record>
+    <txt-record>TLS=1.2</txt-record>
+    <txt-record>URF=V1.4,CP1,W8,PQ4,RS600,DM1,FN51-50</txt-record>
+    <txt-record>mopria-certified=1.3</txt-record>
+    <txt-record>Duplex=T</txt-record>
+    <txt-record>Copies=T</txt-record>
+    <txt-record>Collate=T</txt-record>
+    <txt-record>Bind=T</txt-record>
+    <txt-record>printer-type=0x14D6</txt-record>
+  </service>
+</service-group>

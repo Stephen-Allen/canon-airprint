@@ -1,0 +1,7 @@
+# Network-specific settings and runtime state: never commit.
+.env
+.env.new
+data/
+*.hash
+printers-cups-auth.conf
+__pycache__/
