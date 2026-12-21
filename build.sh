@@ -103,7 +103,7 @@ fingerprint() {  # image settings + package versions + our own files: identical 
     {
         docker image inspect -f '{{json .Config}}' "$1"
         docker run --rm --network none --entrypoint sh "$1" -c \
-            'dpkg-query -W -f "\${Package} \${Version}\n"; sha256sum /usr/local/bin/entrypoint.sh /usr/local/bin/set-admin-password /usr/local/share/printers/*'
+            'dpkg-query -W -f "\${Package} \${Version}\n"; sha256sum /usr/local/bin/entrypoint.sh /usr/local/bin/set-admin-password /usr/local/bin/healthcheck /usr/local/share/printers/*'
     } | sha256sum | cut -d' ' -f1
 }
 adopt_running() {  # first run or an older setup: give the running image "current" + a dated tag + history

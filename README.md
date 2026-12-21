@@ -20,6 +20,7 @@ arguments to `build.sh` and the host scripts, and reach the container as environ
 | `build/entrypoint.sh` | Renders `cupsd.conf`, creates the queue, writes the AirPrint record, runs dbus/cupsd/avahi |
 | `build/templates/` | `cupsd.conf.tmpl` and `airprint.service.tmpl` |
 | `build/set-admin-password` | Sets a CUPS admin password inside the container (persisted) |
+| `build/healthcheck` | Container health check: CUPS running and the printer published over mDNS (AirPrint) |
 | `build/linux-UFRII-drv-v570-us-18.tar.gz` | Canon UFRII LT driver 5.70 (unchanged download from Canon; Canon's license, see [Licenses](#licenses)) |
 | `build/canon-driver-LICENSE-EN.txt` | Copy of Canon's driver license, from the archive |
 | `LICENSE` | MIT License for this project's own files |
@@ -150,6 +151,8 @@ Port 631 must stay reachable on the LAN: printing and the web UI share it.
 - Every build gets a dated tag; `local/canon-airprint:current` is the one deployed, and is what
   `compose.yml` runs. A new build whose packages and files are identical to `current` is discarded,
   so a scheduled `--update --up` only redeploys when something actually changed.
+- The container is healthy only when CUPS is running **and** avahi publishes the printer
+  ("AirPrint <info> @ <host>"), so a build that breaks AirPrint is rolled back too.
 - Before swapping, `--up` waits for the print queue to empty (`--queue-wait`, default 900 s). After
   swapping it waits for the container's health check (`--health-timeout`, default 180 s); if the new
   build isn't healthy, it switches back to the previous one automatically, deletes the failed build

@@ -20,7 +20,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN --mount=type=bind,from=repack,source=/cnrdrvcups-ufr2-us.deb,target=/tmp/cnrdrvcups-ufr2-us.deb \
     set -eux; apt-get update; \
     apt-get install -y --no-install-recommends \
-        cups cups-bsd cups-client cups-filters avahi-daemon dbus libxml2 \
+        cups cups-bsd cups-client cups-filters avahi-daemon avahi-utils dbus libxml2 \
         /tmp/cnrdrvcups-ufr2-us.deb; \
     rm -rf /var/lib/apt/lists/*; \
     # libxml2 is an undeclared driver dependency (normally pulled in through GTK): without it the
@@ -38,8 +38,8 @@ RUN --mount=type=bind,from=repack,source=/cnrdrvcups-ufr2-us.deb,target=/tmp/cnr
     cp -a /etc/cups /usr/local/share/cups-seed
 
 COPY templates/ /usr/local/share/printers/
-COPY entrypoint.sh set-admin-password /usr/local/bin/
-RUN chmod 755 /usr/local/bin/entrypoint.sh /usr/local/bin/set-admin-password
+COPY entrypoint.sh set-admin-password healthcheck /usr/local/bin/
+RUN chmod 755 /usr/local/bin/entrypoint.sh /usr/local/bin/set-admin-password /usr/local/bin/healthcheck
 
 ENV PRINTER_URI="" \
     PRINTER_QUEUE="Canon_MF4370dn" \
@@ -57,5 +57,6 @@ RUN set -eux; CUPS_SERVER_ALIAS=print.example.com CUPS_ADMIN_ALLOW="192.168.1.10
     test -f "/usr/share/cups/model/$PRINTER_PPD"
 
 EXPOSE 631
-HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --start-interval=5s CMD lpstat -r | grep -q "is running"
+# Healthy = CUPS running and the printer published over mDNS (AirPrint); see healthcheck.
+HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --start-interval=5s CMD ["/usr/local/bin/healthcheck"]
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

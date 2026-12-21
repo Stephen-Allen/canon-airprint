@@ -1,0 +1,15 @@
+#!/bin/sh
+# Container health check: the CUPS scheduler is running AND the printer is published over mDNS
+# (AirPrint), as avahi sees it. Prints the reason on failure (shown by `docker inspect`).
+# Matches "<name> @ " for any host name: if avahi had to rename the host after a name conflict,
+# the printer still works, so that is left to external monitoring rather than restarting the container.
+lpstat -r 2>/dev/null | grep -q "is running" || { echo "CUPS scheduler is not running"; exit 1; }
+
+name="${PRINTER_INFO} @ "
+[ "${AIRPRINT_SERVICE:-1}" = "1" ] && name="AirPrint ${name}"
+found=$(avahi-browse --terminate --no-db-lookup _ipp._tcp 2>/dev/null | grep -F "$name" | head -n 1)
+if [ -z "$found" ]; then
+    echo "not published over mDNS: \"${name}...\""
+    exit 1
+fi
+echo "ok: CUPS running; published: $(echo "$found" | sed -E 's/^.*(IPv4|IPv6) +//; s/ {2,}.*$//')"
