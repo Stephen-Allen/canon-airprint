@@ -57,5 +57,5 @@ RUN set -eux; CUPS_SERVER_ALIAS=print.example.com CUPS_ADMIN_ALLOW="192.168.1.10
     test -f "/usr/share/cups/model/$PRINTER_PPD"
 
 EXPOSE 631
-HEALTHCHECK --interval=60s --timeout=10s CMD lpstat -r | grep -q "is running"
+HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --start-interval=5s CMD lpstat -r | grep -q "is running"
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

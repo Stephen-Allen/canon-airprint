@@ -131,11 +131,32 @@ Port 631 must stay reachable on the LAN: printing and the web UI share it.
 ## Operations
 
 - Logs: `docker logs printers` (CUPS errors go to stderr).
-- Updates: `./build.sh --up` now and then picks up Debian security updates (the image is local, so
-  image-update watchers can't track it).
+- Updates: `./build.sh --update --up` rebuilds from the newest Debian base image and packages
+  (a plain rebuild reuses Docker's cache and would not pick up updates). Run it regularly, for example
+  from a weekly timer; the image is built locally, so image-update watchers can't track it.
 - Test AirPrint discovery from a LAN machine: `python tests/mdns_query.py`.
 - Test SSO end to end: `sudo tests/run_sso_test.sh --site https://<web-ui-name> --auth https://<authentik> --group "<group>"`.
 - Test a cancel without printing: `docker exec printers lp -H indefinite /usr/share/cups/data/testprint`, then `cancel`.
+
+### Builds, deploys and rollback
+
+| Command | What it does |
+|---|---|
+| `./build.sh` | Build and check `local/canon-airprint:<UTC yyyymmdd-hhmmss>`; doesn't deploy |
+| `./build.sh --up` | Build, then deploy it if it differs from the running build |
+| `./build.sh --update --up` | Same, from the newest base image and packages (no Docker cache) |
+| `./build.sh --rollback` | Switch back to the previously deployed build |
+
+- Every build gets a dated tag; `local/canon-airprint:current` is the one deployed, and is what
+  `compose.yml` runs. A new build whose packages and files are identical to `current` is discarded,
+  so a scheduled `--update --up` only redeploys when something actually changed.
+- Before swapping, `--up` waits for the print queue to empty (`--queue-wait`, default 900 s). After
+  swapping it waits for the container's health check (`--health-timeout`, default 180 s); if the new
+  build isn't healthy, it switches back to the previous one automatically, deletes the failed build
+  and exits non-zero.
+- Successful deploys are recorded in `data/deploy-history`. Rollback always goes to a build that was
+  actually deployed, never to one that failed or was only built. The last deployed builds are kept
+  (`--keep`, default 3); everything else is removed.
 
 ## Driver notes and gotchas
 

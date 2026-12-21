@@ -5,7 +5,7 @@ name: printers
 services:
   printers:
     build: ./build
-    image: local/canon-airprint:latest
+    image: local/canon-airprint:${IMAGE_TAG:-current}   # build.sh: dated builds, "current" = deployed
     container_name: printers
     hostname: ${PRINTER_HOSTNAME:-printers}
     restart: unless-stopped
